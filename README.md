@@ -28,6 +28,10 @@ Repositório público (`https://github.com/Zackzinzz07/dev-toolkit`) com ferrame
   - `bin/nova-conta`: adiciona contas isoladas do Claude Code ou do `agy`.
   - `bin/contas-status`: mostra o status de login e a cota de todas as contas registradas.
   - `bin/claude-work`: executa o Claude Code com a conta empresarial, isolada da conta pessoal na pasta `~/.claude-work`.
+- **Transcrição local de áudio (`ferramentas/transcrever/`):**
+  - Transcreve áudios localmente com Whisper em CPU (sem nuvem e sem chave de API), usando o modelo `large-v3-turbo` e idioma `pt` por padrão.
+  - `bin/transcrever`: wrapper em bash que executa `ferramentas/transcrever/transcrever.py` no venv do Whisper; aceita arquivos ou `--ultimos N` (de `~/Transferências` ou `~/Downloads`), além de `--modelo`, `--idioma` e `--saida`.
+  - Acompanha a skill `transcrever-audio` (`skills/transcrever-audio`).
 
 ---
 
@@ -76,6 +80,14 @@ nova-conta claude work empresa   # adiciona uma conta do Claude Code
 nova-conta agy outra pessoal     # adiciona uma conta do Antigravity
 ```
 - **Verificação:** `nova-conta lista` mostra as contas registradas e `contas-status` mostra login e cota. Cada conta nova exige que o dono rode o comando dela (`claude-NOME` ou `agy-NOME`) e faça o login.
+
+### Passo 7: Instalar o comando de transcrição local (`transcrever`)
+```bash
+./install.sh transcrever
+```
+- **Pré-requisitos:** `uv`, Python 3.12 (usado por `uv venv --python 3.12`) e `ffmpeg` (para os formatos de áudio). O script cria o venv com `torch` (CPU) e `openai-whisper` e cria o link `~/.local/bin/transcrever`.
+- **Caminhos padrão e variáveis de ambiente:** por padrão, `WHISPER_VENV` aponta para `/mnt/dados/venvs/whisper`, `UV_CACHE_DIR` para `/mnt/dados/uv-cache` e `XDG_CACHE_HOME` para `/mnt/dados/cache` (os modelos vão para `WHISPER_CACHE`, padrão `$XDG_CACHE_HOME/whisper`, ou `/mnt/dados/cache/whisper`). O modelo padrão também pode ser alterado por `WHISPER_MODELO`. Defina essas variáveis antes de rodar se não usar `/mnt/dados/`. No Windows, o wrapper é bash (`$VENV/bin/python`): rode `python transcrever.py` direto em `ferramentas/transcrever/` com um venv contendo `openai-whisper`.
+- **Verificação:** `command -v transcrever` deve mostrar o caminho em `~/.local/bin` e `transcrever --help` deve exibir as opções. O modelo é baixado no primeiro uso.
 
 ### Atualização futura
 ```bash
