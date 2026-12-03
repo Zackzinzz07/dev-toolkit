@@ -13,7 +13,7 @@ Repositório público (`https://github.com/Zackzinzz07/dev-toolkit`) com ferrame
 ## 2. O que tem aqui
 
 - **`skills/` (Skills):**
-  - 82 skills para Claude Code e Antigravity (`agy`), nas áreas de Django, front-end, marketing, SEO, privacidade, Git e trabalho em equipe.
+  - 84 skills para Claude Code e Antigravity (`agy`), nas áreas de Django, front-end, marketing, SEO, privacidade, Git e trabalho em equipe.
   - Inclui as skills `orquestrador` e `google-flow`.
   - Ficam instaladas via links em pastas locais (`~/.gemini/config/skills` e `~/.claude/skills`). Elas não acompanham a conta na nuvem.
   - Cada skill vem de uma biblioteca de terceiros e mantém a licença original dentro da sua pasta.
@@ -54,7 +54,7 @@ cd dev-toolkit
 ```bash
 ./install.sh
 ```
-- **Verificação:** `ls ~/.claude/skills | wc -l` e `ls ~/.gemini/config/skills | wc -l` devem mostrar pelo menos 78. O script avisa "pulei X" para as skills que já existem como pasta comum; isso é normal.
+- **Verificação:** `ls ~/.claude/skills | wc -l` e `ls ~/.gemini/config/skills | wc -l` devem mostrar pelo menos 80. O script avisa "pulei X" para as skills que já existem como pasta comum; isso é normal.
 
 ### Passo 3: Instalar o scraper do Google Maps
 ```bash
