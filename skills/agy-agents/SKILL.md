@@ -26,13 +26,15 @@ Run `agy models` to refresh the list — ids change between versions.
 
 ## Choosing the model
 
-Models found on this install: `gemini-4-argon-{low,medium,high}`, `gemini-3.8-flash-{low,medium,high}`, `claude-opus-5-5-*`, `claude-sonnet-5-5-*`, `gpt-oss-120b-medium`. There is no model literally named "Pro"; `gemini-4-argon` is the top Gemini tier and plays that role.
+Models found on this install (Dec 2026): `gemini-4-hydrogen-{low,medium,high,xhigh}`, `gemini-4-neon-{low,medium,high,xhigh}`, `gemini-4-carbon-{low,medium,high}` (no `xhigh`), `gemini-pro-orchestrator{,-neon,-argon}` (no standalone effort suffix), `claude-opus-5-5-{low,medium,high}`, `claude-sonnet-5-5-{low,medium,high}`. (`gemini-4-argon-*`, `gemini-3.8-flash-*`, and `gpt-oss-120b-medium` were removed from Antigravity on Nov 30, 2026.)
 
 | Task type | Model |
 |---|---|
-| Complex work: architecture, heavy refactors, hard debugging, multi-file design | `gemini-4-argon-high` (use `--effort high`/`xhigh` for the hardest cases) |
-| Moderate work, unclear difficulty | `gemini-4-argon-medium` |
-| Fast work: tests, docs, boilerplate, searches, summarizing files, renames | `gemini-3.8-flash-medium` (`gemini-3.8-flash-low` for trivial lookups) |
+| Frontier / dense architecture, hardest refactors | `gemini-4-neon-xhigh` or `gemini-4-carbon-high` (`carbon` caps at `high`; check `agy models`) |
+| Complex work: multi-file design, hard debugging, long tool runs | `gemini-4-neon-high` (or step up from `gemini-4-hydrogen-xhigh`) |
+| Default / everyday coding, scripts, tests, routine review | `gemini-4-hydrogen-high` (`gemini-4-hydrogen-medium` when latency matters) |
+| Fast work: boilerplate, searches, summarizing files, renames | `gemini-4-hydrogen-low` or `gemini-4-hydrogen-medium` |
+| Second-opinion cross-model review | `claude-sonnet-5-5-medium` or `claude-opus-5-5-medium` (up to `high` in `agy`) |
 
 Fast, cheap models are good enough for well-specified mechanical tasks; reserve the big model for work where wrong reasoning is expensive.
 
@@ -49,7 +51,7 @@ Fast, cheap models are good enough for well-specified mechanical tasks; reserve 
 
 ```bash
 agy -p "<self-contained prompt>" \
-  --model gemini-4-argon-high \
+  --model gemini-4-hydrogen-high \
   --mode accept-edits \
   --print-timeout 15m
 ```
@@ -62,11 +64,11 @@ Only parallelize tasks that touch **different files** — two agents editing the
 
 ```bash
 mkdir -p .agy-logs
-agy -p "Write unit tests for src/a.ts" --model gemini-3.8-flash-medium \
+agy -p "Write unit tests for src/a.ts" --model gemini-4-hydrogen-medium \
   --mode accept-edits > .agy-logs/tests-a.log 2>&1 &
-agy -p "Document the public API in src/b.ts" --model gemini-3.8-flash-medium \
+agy -p "Document the public API in src/b.ts" --model gemini-4-hydrogen-medium \
   --mode accept-edits > .agy-logs/docs-b.log 2>&1 &
-agy -p "Refactor src/c.ts to remove duplication" --model gemini-4-argon-high \
+agy -p "Refactor src/c.ts to remove duplication" --model gemini-4-neon-high \
   --mode accept-edits > .agy-logs/refactor-c.log 2>&1 &
 wait
 tail -n 40 .agy-logs/*.log
