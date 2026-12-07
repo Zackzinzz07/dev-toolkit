@@ -28,11 +28,11 @@ Não existe conta fixa. O registro está em `~/.config/orquestrador/contas.json`
 | Subagente interno | ferramenta Agent | leitura, busca, rodar testes (`model: haiku`) |
 
 **Escolha da conta, nesta ordem:**
-1. Respeite o `escopo`: trabalho da empresa só em contas `empresa`; assunto pessoal só em `pessoal`. Não misture, nem para economizar cota.
+1. Respeite o `escopo`: trabalho da empresa pode ir para contas `empresa` ou `pessoal` (o usuário trabalha mais pela pessoal e tem permissão para isso); assunto pessoal só em contas `pessoal`.
 2. Só contas `ativa` e logadas.
 3. Entre as elegíveis, use a de **maior cota livre** no grupo do modelo (Gemini ou Claude e GPT). Com várias contas do mesmo escopo, **divida as tarefas entre elas** em vez de esgotar uma.
 4. Cota semanal abaixo de 10%: a conta fica fora. Janela de 5 horas abaixo de 20%: pouco paralelismo ou espere renovar.
-5. Se todas as contas do escopo estiverem esgotadas, pare e avise o usuário. Não use outro escopo.
+5. Se todas as contas elegíveis estiverem esgotadas, pare e avise o usuário. Nunca leve assunto pessoal para uma conta `empresa`.
 
 O `agy` não lembra a conversa: o prompt precisa ser autocontido (objetivo, arquivos, o que não tocar, como verificar, formato JSON).
 
@@ -79,7 +79,7 @@ Desça quando: o trabalho virou rotina (3 ou mais turnos certos no Opus: `/compa
 ## 6. Limites que valem sempre
 - **Nunca faça commit ou push da pasta geral do computador.** Repositório próprio e dedicado, e só com pedido explícito do usuário.
 - **Mensagens a terceiros** (WhatsApp, e-mail) só com autorização clara, com limite de quantidade, intervalo de alguns minutos entre elas e conferência de que cada uma saiu. Quem pedir para parar, para.
-- **Contas de escopo `empresa` só para trabalho da empresa**: nada de projetos pessoais, prospecção de clientes ou dados de terceiros. **Contas `pessoal` não recebem dados confidenciais do trabalho.**
+- **Contas de escopo `empresa` só para trabalho da empresa**: nada de projetos pessoais, prospecção de clientes ou dados de terceiros. **Contas `pessoal` podem receber trabalho da empresa**, inclusive dados internos, com as mesmas regras de sigilo: nada de segredo em prompt e nada de dado pessoal de cliente em log ou repositório.
 - Nenhum segredo, token, senha ou chave em prompt, log ou repositório.
 - Não faça candidaturas, compras ou cadastros em nome do usuário sem pedido.
 - Conta nova ou sem login: peça ao usuário para entrar. Nunca peça nem use senha, código ou token dele.
