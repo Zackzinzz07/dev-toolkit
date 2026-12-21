@@ -1,6 +1,6 @@
 ---
 name: playwright-skill
-description: "IMPORTANT - Path Resolution: This skill can be installed in different locations (plugin system, manual installation, global, or project-specific). Before executing any commands, determine the skill directory based on where you loaded this SKILL.md file, and use that path in all commands below."
+description: "Browser automation with Playwright (tests, screenshots, forms, scraping a page). Use for any browser task when Claude in Chrome is not available, including sites that need the user's login: connect to the user's Chrome through remote debugging (port 9222) instead of asking them to log in again. Ask before using the user's browser."
 risk: unknown
 source: community
 date_added: "2026-02-27"
@@ -10,6 +10,14 @@ plugin:
     summary: "Run `npm run setup` in the skill directory before first use to install Playwright and Chromium."
     docs: "SKILL.md"
 ---
+
+## Qual navegador usar (vale para a conta principal e para as secundárias)
+
+1. **Claude in Chrome**, se as ferramentas `mcp__claude-in-chrome__*` existirem nesta sessão: ele já usa o Chrome logado.
+2. **Sem ele** (contas secundárias, `claude -p`, `agy`, terminal), e quando o site precisar de login: conecte no Chrome do usuário pela **depuração remota**, em vez de abrir um navegador novo e pedir login. O passo a passo está em "Conectar a um Chrome já aberto".
+3. Site sem login ou app local em teste: o navegador próprio do Playwright basta.
+
+Antes de usar o Chrome do usuário, diga o que vai fazer, em quais sites e o que pode mudar, e **espere ele permitir**. Agente delegado não consegue perguntar: quem delega pede a permissão antes e a escreve no pedido. Se a conexão falhar, peça ao usuário para ligar `chrome://inspect/#remote-debugging`; não tente contornar.
 
 **IMPORTANT - Path Resolution:**
 This skill can be installed in different locations (plugin system, manual installation, global, or project-specific). Before executing any commands, determine the skill directory based on where you loaded this SKILL.md file, and use that path in all commands below. Replace `$SKILL_DIR` with the actual discovered path.
@@ -96,6 +104,48 @@ const TARGET_URL = 'http://localhost:3001'; // <-- Auto-detected or from user
 ```bash
 cd $SKILL_DIR && node run.js /tmp/playwright-test-page.js
 ```
+
+## Conectar a um Chrome já aberto (depuração remota, porta 9222)
+
+Use quando o teste precisa de um login que o navegador do Playwright não tem. **Antes de usar o navegador, sempre:** diga ao usuário o que vai fazer, em quais sites e o que pode mudar (enviar, comprar, apagar), e **espere ele permitir**. Se o plano mudar, pergunte de novo. Sem resposta é não.
+
+1. O usuário abre um Chrome com um **perfil separado** (do Chrome 136 em diante a porta é ignorada no perfil padrão) e faz o login nele uma vez:
+
+```powershell
+& "$env:ProgramFiles\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="$env:USERPROFILE\chrome-debug"
+```
+
+```bash
+google-chrome --remote-debugging-port=9222 --user-data-dir="$HOME/chrome-debug"
+```
+
+2. Confira: `curl http://127.0.0.1:9222/json/version` deve responder.
+
+**Chrome do dia a dia, já logado (testado no Chrome em Windows):** o usuário liga a depuração em `chrome://inspect/#remote-debugging`, sem perfil separado. Nesse modo a porta 9222 abre, mas `/json/version` responde 404. O endereço fica no arquivo `DevToolsActivePort` da pasta de dados do Chrome (linha 1: porta; linha 2: caminho):
+
+```javascript
+const fs = require('fs');
+const dir = process.platform === 'win32'
+  ? `${process.env.LOCALAPPDATA}/Google/Chrome/User Data`
+  : `${process.env.HOME}/.config/google-chrome`; // Linux (não testado)
+const [port, path] = fs.readFileSync(`${dir}/DevToolsActivePort`, 'utf8').trim().split('\n');
+const browser = await chromium.connectOverCDP(`ws://127.0.0.1:${port}${path}`);
+```
+
+Esse modo alcança todas as abas do usuário: toque só na aba combinada e não leia senhas, códigos ou conversas sem ele pedir.
+3. Conecte e trabalhe numa aba nova:
+
+```javascript
+const { chromium } = require('playwright');
+const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+const context = browser.contexts()[0];
+const page = await context.newPage();
+// ... teste ...
+await page.close();
+await browser.close(); // encerra só a conexão; o Chrome continua aberto
+```
+
+Qualquer programa do computador alcança essa porta e controla o navegador: não exponha a 9222 na rede, não logue banco nem e-mail nesse perfil e feche o Chrome ao terminar.
 
 ## Common Patterns
 

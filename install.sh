@@ -50,6 +50,12 @@ instala() {
     fi
     liga "${s%/}" "$destino/$n"
   done
+  # tira links que ficaram apontando para skills removidas do repositório
+  for s in "$destino"/*; do
+    if [ -L "$s" ] && [ ! -e "$s" ]; then
+      case "$(readlink "$s")" in *dev-toolkit/skills/*|"$AQUI"/skills/*) rm "$s" ;; esac
+    fi
+  done
   echo "ok: $(ls "$destino" | wc -l) skills em $destino"
 }
 

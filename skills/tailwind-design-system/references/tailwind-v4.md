@@ -1,10 +1,4 @@
----
-name: tailwind-patterns
-description: "Tailwind CSS v4 principles. CSS-first configuration, container queries, modern patterns, design token architecture."
-risk: unknown
-source: community
-date_added: "2026-02-27"
----
+<!-- veio da skill tailwind-patterns. source: community -->
 
 # Tailwind CSS Patterns (v4 - 2025)
 

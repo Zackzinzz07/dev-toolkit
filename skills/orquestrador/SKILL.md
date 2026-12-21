@@ -44,6 +44,8 @@ Para mudar, edite o `escopo` no registro. Se o dono liberar uma conta da empresa
 
 O `agy` não lembra a conversa: o prompt precisa ser autocontido (objetivo, arquivos, o que não tocar, como verificar, formato JSON). Para os comandos do `agy` (tarefas em paralelo, agentes, cópia de skills), use a skill `agy-agents`.
 
+**Diga ao trabalhador qual skill usar.** O índice por função está em [references/indice-skills.md](references/indice-skills.md): leia-o ao montar o pedido e cite no máximo duas ou três skills.
+
 ## 3. Escolha de modelo e effort
 **Claude Code (você e os subagentes; `/model` mostra o que a conta tem)**
 

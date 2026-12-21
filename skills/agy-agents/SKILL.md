@@ -75,7 +75,7 @@ python agy_tool.py run "<brief>" --cwd <project dir> [--agent NAME] [--model ID]
 
 | Task | Skill to name in the prompt |
 |---|---|
-| UI / pages / components | `frontend-design`, `tailwind-patterns` |
+| UI / pages / components | `tailwind-design-system`, `shadcn` |
 | Browser E2E, screenshots, UI checks | `playwright-skill`, `webapp-testing`, `browser-testing-with-devtools` |
 | Bugs, failing tests | `systematic-debugging`, `debugging-and-error-recovery` |
 | New features / tests | `test-driven-development` |

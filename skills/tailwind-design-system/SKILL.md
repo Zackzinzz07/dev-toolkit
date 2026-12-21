@@ -39,3 +39,11 @@ Build production-ready design systems with Tailwind CSS, including design tokens
 - Use this skill only when the task clearly matches the scope described above.
 - Do not treat the output as a substitute for environment-specific validation, testing, or expert review.
 - Stop and ask for clarification if required inputs, permissions, safety boundaries, or success criteria are missing.
+
+## Regras de implementação
+
+Fontes, ordem de carregamento, layout sem pulos, movimento e cor: leia [references/implementacao.md](references/implementacao.md).
+
+## Tailwind v4
+
+Configuração em CSS, container queries e padrões do v4: leia [references/tailwind-v4.md](references/tailwind-v4.md).
