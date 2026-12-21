@@ -6,7 +6,8 @@ description: Use para gerar vídeos no Google Flow (flow.google.com) cena por ce
 # Google Flow, operado por agente
 
 ## Antes de começar
-- Use **somente** o servidor `flow-chrome`. Ele controla o **Chrome do usuário**, já logado, mas está travado por endereço: só alcança `flow.google.com`, `labs.google`, o login do Google e os arquivos de apoio do Google. O resto do navegador (WhatsApp, Gmail, GitHub, bancos) está bloqueado.
+- Prefira o servidor `flow-chrome`. Ele controla o **Chrome do usuário**, já logado, mas está travado por endereço: só alcança `flow.google.com`, `labs.google`, o login do Google e os arquivos de apoio do Google. O resto do navegador (WhatsApp, Gmail, GitHub, bancos) está bloqueado.
+- O `chrome-live` (Chrome inteiro) só entra se o `flow-chrome` não der conta. **Antes de usar o navegador, sempre:** diga ao usuário o que vai fazer, em quais sites e o que pode mudar (enviar, comprar, apagar), e **espere ele permitir**. Se o plano mudar, pergunte de novo. Sem resposta é não.
 - O Chrome precisa estar aberto e com a depuração remota permitida (`chrome://inspect/#remote-debugging`). O Chrome mostra um aviso de permissão a cada conexão: **o usuário aceita**, você não.
 - Trabalhe **só numa aba do Flow**. Não abra, leia nem mexa em outras abas. Se um endereço for bloqueado, **não tente contornar**: pare e avise.
 - Entre na conta certa. O menu da conta (avatar, canto superior direito) mostra o e-mail e os **créditos**. Se o login pedir senha ou código, **pare e peça ao usuário**; nunca digite senha nem tente contornar.
