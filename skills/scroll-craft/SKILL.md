@@ -458,3 +458,7 @@ Then append the build's row to `<workspace>/FINGERPRINTS.md`.
 
 Changes to the skill itself, and the build findings that drove them, are logged
 in [CHANGELOG.md](CHANGELOG.md).
+
+## Técnicas de rolagem
+
+Parallax, seções fixas, desempenho no celular e acessibilidade: leia [references/scroll-experience.md](references/scroll-experience.md).
