@@ -67,6 +67,9 @@ def find_agy() -> str:
     if not exe:
         die("`agy` not found on PATH. Install it (winget install Google.AntigravityCLI) "
             "and open a new terminal.")
+    # um atalho .cmd/.bat passa pelo cmd.exe, que interpreta & | > no texto da tarefa
+    if exe.lower().endswith((".cmd", ".bat")):
+        die(f"`agy` resolves to a batch shim ({exe}); put the real agy executable first on PATH")
     return exe
 
 
@@ -242,6 +245,9 @@ def cmd_sync_skill(args, _pt):
         die(f"{src / 'SKILL.md'} needs `name` and `description` in its frontmatter")
     name = args.rename or fm["name"].strip("\"'")
     base = AGY_GLOBAL_SKILLS if args.scope == "global" else Path(args.workspace or ".").resolve() / ".agents" / "skills"
+    # o nome vem do SKILL.md de origem: nunca deixar sair da pasta de skills (--force apaga o destino)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
+        die(f"invalid skill name: {name!r}")
     dest = base / name
     if dest.exists():
         if not args.force:
