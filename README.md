@@ -23,7 +23,7 @@ Repositório público (`https://github.com/Zackzinzz07/dev-toolkit`) com ferrame
   - Usa o `google-maps-scraper` para extrair dados públicos e montar landing pages.
   - `buscar-lojas.sh "Loja Cidade"`: busca dados públicos de uma loja no Google Maps.
   - `para-landing.py`: converte os dados encontrados nos campos da landing page (nome, endereço, CEP, telefone, site, mapa, horário, fotos).
-- **`agy-agents`:** skill para o Claude delegar código, testes e documentação ao Antigravity (`agy`), escolhendo o modelo e revisando o resultado. 
+- **`agy-agents` (`skills/agy-agents`):** skill para o Claude delegar trabalho ao Antigravity (`agy`) e revisar o resultado. O script `scripts/agy_tool.py` roda uma tarefa (`run`) ou várias em paralelo (`parallel`), cria agentes (`new-agent`), copia skills para o agy (`sync-skill`) e lista o que existe (`list`). Tem também a tabela de modelos e níveis de effort.
 - **Contas (`bin/`):**
   - `bin/nova-conta`: adiciona contas isoladas do Claude Code ou do `agy`.
   - `bin/contas-status`: mostra o status de login e a cota de todas as contas registradas.
@@ -54,7 +54,8 @@ cd dev-toolkit
 ```bash
 ./install.sh
 ```
-- **Verificação:** `ls ~/.claude/skills | wc -l` e `ls ~/.gemini/config/skills | wc -l` devem mostrar pelo menos 80. O script avisa "pulei X" para as skills que já existem como pasta comum; isso é normal.
+- **Verificação:** `ls ~/.claude/skills | wc -l` e `ls ~/.gemini/config/skills | wc -l` devem mostrar pelo menos 80.
+- **"pulei X":** a skill já existe como pasta comum (cópia) e não recebe o `git pull`. Para trocar as cópias por links, rode `./install.sh atualizar`; as cópias antigas vão para `~/.skills-backup/`. Confira antes se você editou alguma delas.
 
 ### Passo 3: Instalar o scraper do Google Maps
 ```bash
@@ -76,8 +77,8 @@ cd dev-toolkit
 
 ### Passo 6: Adicionar as contas isoladas
 ```bash
-nova-conta claude work empresa   # adiciona uma conta do Claude Code
-nova-conta agy outra pessoal     # adiciona uma conta do Antigravity
+nova-conta claude work empresa   # conta do Claude Code separada para a empresa
+nova-conta agy outra             # conta do Antigravity, escopo livre (padrão)
 ```
 - **Verificação:** `nova-conta lista` mostra as contas registradas e `contas-status` mostra login e cota. Cada conta nova exige que o dono rode o comando dela (`claude-NOME` ou `agy-NOME`) e faça o login.
 
@@ -86,14 +87,14 @@ nova-conta agy outra pessoal     # adiciona uma conta do Antigravity
 ./install.sh transcrever
 ```
 - **Pré-requisitos:** `uv`, Python 3.12 (usado por `uv venv --python 3.12`) e `ffmpeg` (para os formatos de áudio). O script cria o venv com `torch` (CPU) e `openai-whisper` e cria o link `~/.local/bin/transcrever`.
-- **Caminhos padrão e variáveis de ambiente:** por padrão, `WHISPER_VENV` aponta para `/mnt/dados/venvs/whisper`, `UV_CACHE_DIR` para `/mnt/dados/uv-cache` e `XDG_CACHE_HOME` para `/mnt/dados/cache` (os modelos vão para `WHISPER_CACHE`, padrão `$XDG_CACHE_HOME/whisper`, ou `/mnt/dados/cache/whisper`). O modelo padrão também pode ser alterado por `WHISPER_MODELO`. Defina essas variáveis antes de rodar se não usar `/mnt/dados/`. No Windows, o wrapper é bash (`$VENV/bin/python`): rode `python transcrever.py` direto em `ferramentas/transcrever/` com um venv contendo `openai-whisper`.
+- **Caminhos padrão e variáveis de ambiente:** a base é `/mnt/dados`, ou `~/.cache/dev-toolkit` se essa pasta não existir: `WHISPER_VENV` = `<base>/venvs/whisper`, `UV_CACHE_DIR` = `<base>/uv-cache` e `XDG_CACHE_HOME` = `<base>/cache` (os modelos vão para `WHISPER_CACHE`, padrão `$XDG_CACHE_HOME/whisper`). O modelo padrão também pode ser alterado por `WHISPER_MODELO`. No Windows, o wrapper usa `Scripts/python.exe` do venv (pelo Git Bash; instalação ainda não testada lá).
 - **Verificação:** `command -v transcrever` deve mostrar o caminho em `~/.local/bin` e `transcrever --help` deve exibir as opções. O modelo é baixado no primeiro uso.
 
 ### Atualização futura
 ```bash
 git pull
 ```
-- **Verificação:** como as skills usam links para o repositório, elas ficam atualizadas automaticamente após o `git pull` (verificação adicional: a confirmar).
+- **Verificação:** skills instaladas como link (junction no Windows) se atualizam sozinhas com o `git pull`. Instalações feitas no Windows antes de 21/12/2026 são cópias: rode `./install.sh atualizar` uma vez.
 
 ---
 
@@ -101,28 +102,28 @@ git pull
 
 - **Isolamento:** é possível ter várias contas do Claude Code e várias do Antigravity (`agy`), cada uma isolada da outra. As skills ficam nas pastas locais da máquina e não acompanham a conta.
 - **`claude-work` (`bin/claude-work`):** atalho criado por `./install.sh conta2` para abrir o Claude Code na conta empresarial, mantendo os dados isolados em `~/.claude-work`.
-- **`nova-conta` (`bin/nova-conta`):** `nova-conta claude|agy NOME [pessoal|empresa]` cria o comando `claude-NOME` ou `agy-NOME`, isolado das outras contas, e registra a conta. `nova-conta lista` mostra todas.
+- **`nova-conta` (`bin/nova-conta`):** `nova-conta claude|agy NOME [livre|pessoal|empresa]` cria o comando `claude-NOME` ou `agy-NOME`, isolado das outras contas, e registra a conta. `nova-conta lista` mostra todas.
 - **`contas-status` (`bin/contas-status`):** mostra se cada Claude está logado e a cota de cada agy (Gemini e Claude, semana e janela de 5 horas).
 - **Registro (`~/.config/orquestrador/contas.json`):** um arquivo por PC. Cada conta tem `nome`, `tipo` (`claude` ou `agy`), `comando`, `escopo`, `config` e `ativa` (`false` pausa a conta, por exemplo quando a cota da semana acabou).
-- **Escopo pessoal x empresa:**
-  - A **conta empresarial** é exclusiva para trabalho da empresa.
-  - A **conta pessoal** nunca deve receber dados confidenciais do trabalho.
-
----
+- **Escopo (escolha de cada um):**
+  - `livre` (padrão): a conta serve para qualquer assunto.
+  - `empresa`: só trabalho da empresa. `pessoal`: só assunto pessoal.
+  - Numa conta da empresa, os administradores podem ter acesso ao uso e ao conteúdo.
 
 ## 5. Como o orquestrador escolhe conta, modelo e effort
 
-- **Conta:** respeita o escopo (empresa só em conta de empresa); usa só contas ativas e logadas; entre as elegíveis, a de maior cota livre, dividindo o trabalho entre elas. Semana abaixo de 10%: a conta fica fora. Janela de 5 horas abaixo de 20%: menos paralelismo. Se todas as do escopo esgotarem, para e avisa o dono.
-- **Modelo:** modelo é capacidade; effort é o quanto ele trabalha. No Claude Code: Haiku 5.5 para ler e buscar, Sonnet 5.5 como padrão, Opus 5.5 para problema ambíguo e Fable 5.2 (`fable`) para fronteira antes de forçar Opus em `xhigh`/`max`. No agy o padrão é o `gemini-4-hydrogen-*` (volume, scripts, testes e revisão de rotina); os outros entram quando a tarefa pedir ou o Hydrogen falhar: `gemini-4-neon-*` (lançado em 18/11/2026, limite de 512K no agy) para código complexo, escrita e tarefas longas, `gemini-4-carbon-*` (até `high`, liberado também no Google AI Pro em nov/2026) para tarefas densas/fronteira, e `claude-sonnet-5-5-*`/`claude-opus-5-5-*` (até `high`) para segunda opinião. `gemini-3.8-flash-*` e `gemini-4-argon-*` saíram do Antigravity em 30/11/2026. Veja o `skills/orquestrador/SKILL.md` para a tabela completa.
+- **Conta:** respeita o escopo (`livre` aceita tudo; `empresa` e `pessoal` separam); usa só contas ativas e logadas; entre as elegíveis, a de maior cota livre, dividindo o trabalho entre elas. Semana abaixo de 10%: a conta fica fora. Janela de 5 horas abaixo de 20%: menos paralelismo. Se todas as do escopo esgotarem, para e avisa o dono.
+- **Modelo no Claude Code:** Haiku 5.5 para ler e buscar, Sonnet 5.5 para tarefa com spec clara, Opus 5.5 para problema ambíguo.
+- **Modelo no agy:** `gemini-helium-*` é o padrão. `gemini-4-neon-*` e `gemini-4-carbon-*` entram quando o Helium falhar na verificação; Claude no agy serve de segunda opinião.
 - **Effort:** `medium` por padrão. Sobe um nível se pulou arquivo ou teste; sobe de modelo se errou com confiança tendo todo o contexto; desce quando o trabalho vira rotina. Nunca `max` como padrão.
-- **Padrão do agy:** `gemini-4-hydrogen-*` é o modelo padrão, no nível pelo peso da tarefa. Os demais modelos da tabela ficam liberados e entram quando a tarefa pedir ou o Hydrogen falhar na verificação.
+- **Tabelas completas:** `skills/orquestrador/SKILL.md`. Os ids de modelo mudam: confira com `agy models` e `/model`.
 
 ---
 
 ## 6. Regras de segurança e limites
 
 - **Aprovação prévia:** o Claude do computador do trabalho só pode instalar após aprovação do dono.
-- **Separação de dados:** conta empresarial apenas para atividades da empresa; proibido enviar dado confidencial do trabalho para conta pessoal.
+- **Separação de dados:** opcional, definida pelo `escopo` de cada conta.
 - **Sem chaves no repositório:** nunca colocar chaves de API no `dev-toolkit`, ainda mais agora que o repositório é público.
 - **Google Flow:** ignorar qualquer repositório ou servidor MCP de Flow de terceiros. O Flow é operado só pelo Chrome do dono, já logado, por um conector restrito (seção 10).
 - **Limites do scraper do Google Maps (`ferramentas/maps/`):**
@@ -203,7 +204,7 @@ No Windows: a forma com `cmd /c` e `MSYS_NO_PATHCONV=1` é **a confirmar**. O do
 
 - **REA (`rea-agents`, repositório `morluto/rea`):** ferramenta de engenharia reversa (~190 MB, um único mantenedor, projeto de 7 meses). Veredito da pesquisa: **instalar só com cuidados e só se houver uso real**. Não tem script de instalação, mas o `setup` altera `~/.claude.json` e a configuração do agy, e o servidor tem poder de executar código. Fixar a versão 6.9.0, rodar o `--dry-run` antes, fazer backup, não usar `--yes` sem ler o plano e, de preferência, instalar em ambiente isolado. A pesquisa não leu o código-fonte nem confirmou que não há telemetria, e o número de estrelas (468 mil em 7 meses) é atípico e não foi verificado. Confirmar com a empresa se engenharia reversa é permitida.
 - **`grill-me` (`mattpocock/skills`): instalar.** Mantenedor conhecido (conta de 2017, educador de TypeScript), licença MIT, commit de 18/11/2026. É só texto de prompt, sem script, sem instalação automática e sem tocar em configuração. Único cuidado: sessões muito longas gastam contexto e cota. Fixar uma tag ou commit se quiser controle.
-- **`scroll-craft` (`nateherkai/scroll-craft`): instalar com cuidados.** MIT, mantido por uma conta individual de 10 meses, 5,2 mil estrelas, último commit de 30/09/2026 (v0.3.1). Não tem `postinstall` e não altera configuração do Claude. Cuidados: fixar a tag `v0.3.1` em vez de seguir a `main`; **não usar o `kie.mjs`** com material confidencial, porque ele envia imagens e prompts para um serviço externo (kie.ai) e procura arquivos `.env` para achar a chave `KIE_AI_API_KEY`; não deixar `.env` com segredos da empresa na pasta de trabalho; instalar FFmpeg e navegadores pelo gerenciador do sistema. A skill manda o agente rodar utilitários Node e ferramentas locais com os seus privilégios. Pesquisa feita pelo `agy` e **não verificada por mim linha a linha**.
+- **`scroll-craft` (`nateherkai/scroll-craft`): instalar com cuidados.** MIT, mantido por uma conta individual de 10 meses, 5,2 mil estrelas, último commit de 30/09/2026 (v0.3.1). Não tem `postinstall` e não altera configuração do Claude. Cuidados: fixar o commit 75d81f7 em vez de seguir a `main` (a tag `v0.3.1` não existe); **não usar o `kie.mjs`** com material confidencial, porque ele envia imagens e prompts para um serviço externo (kie.ai) e procura arquivos `.env` para achar a chave `KIE_AI_API_KEY`; não deixar `.env` com segredos da empresa na pasta de trabalho; instalar FFmpeg e navegadores pelo gerenciador do sistema. A skill manda o agente rodar utilitários Node e ferramentas locais com os seus privilégios. Pesquisa feita pelo `agy` e **não verificada por mim linha a linha**.
 
 ## 12. Prompt de instalação para o Claude do trabalho
 
