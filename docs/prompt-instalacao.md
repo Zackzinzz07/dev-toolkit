@@ -17,7 +17,7 @@ Você vai deixar este ambiente do Claude com as MESMAS ferramentas, skills e reg
 ## 1. Skills globais (pasta ~/.claude/skills, e cópia em ~/.gemini/config/skills para o agy)
 A) Skills que o dono já tem em outros formatos. Corrija o que o dono disse:
 - **agy-agents** (antes chamada `agy-worker`) já está no repositório `dev-toolkit` (`skills/agy-agents`). Instale a partir dali, não de um arquivo `.skill`. Se encontrar `agy-worker` instalada, é a mesma skill com o nome antigo: troque.
-- **grill-me** vem do repositório público `mattpocock/skills` (MIT). Clone numa pasta nova, ache a pasta `grill-me` (caminho: confirmar), leia, e copie só ela mais o `LICENSE` para ~/.claude/skills/grill-me/.
+- **grill-me** já está no repositório `dev-toolkit` (`skills/grill-me`, adaptada de `mattpocock/skills`, MIT). Instale a partir dali.
 
 B) Duas skills de repositórios públicos. Clone cada um numa pasta NOVA e vazia, leia o conteúdo antes de copiar e copie só a pasta da skill, mais o arquivo LICENSE:
 - scroll-craft: https://github.com/nateherkai/scroll-craft (MIT). A skill completa fica em plugins/nateherk-design/skills/scroll-craft/ (SKILL.md, engine, references, scripts, templates). Copie a pasta inteira para ~/.claude/skills/scroll-craft/. Usa Node e, para gerar mídia, uma chave kie.ai (opcional; peça a mim, nunca grave). Valide com `node ~/.claude/skills/scroll-craft/scripts/doctor.mjs`.

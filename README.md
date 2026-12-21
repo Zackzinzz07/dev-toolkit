@@ -13,10 +13,11 @@ Repositório público (`https://github.com/Zackzinzz07/dev-toolkit`) com ferrame
 ## 2. O que tem aqui
 
 - **`skills/` (Skills):**
-  - 84 skills para Claude Code e Antigravity (`agy`), nas áreas de Django, front-end, marketing, SEO, privacidade, Git e trabalho em equipe.
+  - 64 skills para Claude Code e Antigravity (`agy`), nas áreas de Django, front-end, marketing, SEO, privacidade, Git e trabalho em equipe. Índice por função: `skills/orquestrador/references/indice-skills.md`.
   - Inclui as skills `orquestrador` e `google-flow`.
   - Ficam instaladas via links em pastas locais (`~/.gemini/config/skills` e `~/.claude/skills`). Elas não acompanham a conta na nuvem.
-  - Cada skill vem de uma biblioteca de terceiros e mantém a licença original dentro da sua pasta.
+  - Skills de terceiros continuam sob a licença dos autores; nem todas trazem o arquivo de licença na pasta. O `LICENSE` (MIT) da raiz vale só para o conteúdo próprio: `agy-agents`, `orquestrador`, `google-flow`, `google-maps-leads`, `transcrever-audio`, scripts, ferramentas e documentos.
+  - Processo de trabalho (planejar, TDD, depurar, revisar) vem do plugin `superpowers`, não daqui. Claude Code: seção 9. No `agy`: `agy plugin import claude`.
 - **Orquestrador (`orquestrador`):**
   - Skill que utiliza o registro local de contas em `~/.config/orquestrador/contas.json`, operando com uma ou mais contas do Claude Code e do `agy`.
 - **Scraper do Maps (`ferramentas/maps/`):**
@@ -54,7 +55,7 @@ cd dev-toolkit
 ```bash
 ./install.sh
 ```
-- **Verificação:** `ls ~/.claude/skills | wc -l` e `ls ~/.gemini/config/skills | wc -l` devem mostrar pelo menos 80.
+- **Verificação:** `ls ~/.claude/skills | wc -l` e `ls ~/.gemini/config/skills | wc -l` devem mostrar pelo menos 60.
 - **"pulei X":** a skill já existe como pasta comum (cópia) e não recebe o `git pull`. Para trocar as cópias por links, rode `./install.sh atualizar`; as cópias antigas vão para `~/.skills-backup/`. Confira antes se você editou alguma delas.
 
 ### Passo 3: Instalar o scraper do Google Maps
@@ -130,7 +131,7 @@ git pull
   - Usar somente com lojas que já são lead.
   - Limite máximo de **15 lojas por rodada**.
   - Risco: o Google pode bloquear o IP ou a conta. A alternativa segura é a Places API oficial.
-- **Licenças:** manter a licença original de terceiros dentro da pasta de cada skill em `skills/`.
+- **Licenças:** manter a licença original de terceiros dentro da pasta de cada skill em `skills/`; antes de copiar uma skill nova, conferir se ela pode ser redistribuída.
 
 ---
 
@@ -181,7 +182,7 @@ Para uma conta isolada, rode antes `export CLAUDE_CONFIG_DIR=~/.claude-NOME` (ou
 | Skill | Origem | Licença | Situação |
 |---|---|---|---|
 | `agy-agents` | já está em `skills/agy-agents` deste repositório | própria | instalada pelo `./install.sh` |
-| `grill-me` e `grilling` | `mattpocock/skills`, pasta `skills/productivity` (commit 5863806) | MIT | **instaladas** em `skills/`. O `grill-me` só chama a `grilling`, então as duas precisam estar juntas. O `grill-me` só roda quando o dono digita `/grill-me` (o modelo não o aciona sozinho); no `agy` use a `grilling` |
+| `grill-me` | `mattpocock/skills`, pasta `skills/productivity` (commit 5863806) | MIT | **instalada** em `skills/`, com o `grilling` junto em uma só skill |
 | `scroll-craft` | `nateherkai/scroll-craft`, plugin `nateherk-design` (commit 75d81f7, 30/09/2026; a tag v0.3.1 **não existe**) | MIT | **instalada** em `skills/`. Diagnóstico (`node scripts/doctor.mjs`) passou no Linux; precisa de Node, ffmpeg completo e Chrome, e do `playwright-core` só para a verificação visual. **Não usar `scripts/kie.mjs` com material confidencial** |
 | `reverse-engineer-anything` | `morluto/rea` | MIT | só com necessidade real (seção 11) |
 
@@ -194,11 +195,15 @@ Os agentes mexem no Flow usando o Chrome do dono, já logado, por um conector qu
 URLS=(--allowedUrlPattern 'https://flow.google.com/*' --allowedUrlPattern 'https://labs.google/*' --allowedUrlPattern 'https://accounts.google.com/*' --allowedUrlPattern 'https://*.gstatic.com/*' --allowedUrlPattern 'https://*.googleusercontent.com/*' --allowedUrlPattern 'https://*.googleapis.com/*' --allowedUrlPattern 'https://www.google.com/recaptcha/*')
 claude mcp add --scope user flow-chrome -- npx -y chrome-devtools-mcp@1.11.0 --autoConnect --usageStatistics=false --redactNetworkHeaders=true "${URLS[@]}"
 agy mcp add flow-chrome npx -y chrome-devtools-mcp@1.11.0 --autoConnect --usageStatistics=false --redactNetworkHeaders=true "${URLS[@]}"
-# Chrome inteiro (sem trava de endereço), liberado em 2026-11-21 para claude-work e agy:
+# Chrome inteiro (sem trava de endereço): o agente precisa dizer o que vai fazer e esperar a sua permissão
 claude mcp add --scope user chrome-live -- npx -y chrome-devtools-mcp@1.11.0 --autoConnect --usageStatistics=false --redactNetworkHeaders=true
 agy mcp add chrome-live npx -y chrome-devtools-mcp@1.11.0 --autoConnect --usageStatistics=false --redactNetworkHeaders=true
 ```
 No Windows: a forma com `cmd /c` e `MSYS_NO_PATHCONV=1` é **a confirmar**. O dono precisa abrir o Chrome, ativar a depuração remota em `chrome://inspect/#remote-debugging` e aceitar o aviso de permissão a cada conexão. Não usar `about:blank` na lista: o chrome-devtools-mcp 1.11.0 rejeita ("Failed to construct URLPattern") e o servidor não sobe. **Ainda não foi testado** se o bloqueio de endereços vale para abas já abertas. Cada segundo de vídeo custa cerca de 3 créditos, e a skill `google-flow` manda perguntar antes de passar de 150 créditos.
+
+**Antes de usar o navegador, sempre:** diga ao usuário o que vai fazer, em quais sites e o que pode mudar (enviar, comprar, apagar), e **espere ele permitir**. Se o plano mudar, pergunte de novo. Sem resposta é não.
+
+O `chrome-live` alcança todas as abas, inclusive e-mail, mensagens e banco. A regra acima é uma instrução para o agente, não uma trava técnica: se a empresa não permitir, não registre o `chrome-live`.
 
 ## 11. Ferramentas externas avaliadas (não vêm instaladas)
 
