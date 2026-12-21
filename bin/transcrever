@@ -3,7 +3,9 @@
 # Requer o venv criado por: ./install.sh transcrever
 set -euo pipefail
 AQUI="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
-VENV="${WHISPER_VENV:-/mnt/dados/venvs/whisper}"
-[ -x "$VENV/bin/python" ] || { echo "Venv do Whisper não encontrado em $VENV. Rode: $AQUI/install.sh transcrever" >&2; exit 1; }
-export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/mnt/dados/cache}"
-exec "$VENV/bin/python" -I "$AQUI/ferramentas/transcrever/transcrever.py" "$@"
+BASE="/mnt/dados"; [ -d "$BASE" ] || BASE="$HOME/.cache/dev-toolkit"
+VENV="${WHISPER_VENV:-$BASE/venvs/whisper}"
+PY="$VENV/bin/python"; [ -x "$PY" ] || PY="$VENV/Scripts/python.exe"
+[ -x "$PY" ] || { echo "Venv do Whisper não encontrado em $VENV. Rode: $AQUI/install.sh transcrever" >&2; exit 1; }
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$BASE/cache}"
+exec "$PY" -I "$AQUI/ferramentas/transcrever/transcrever.py" "$@"

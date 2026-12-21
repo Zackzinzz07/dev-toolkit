@@ -31,5 +31,5 @@ transcrever --idioma auto audio.mp3        # detectar idioma (padrão: pt)
 ## Problemas comuns
 
 - `Venv do Whisper não encontrado`: rode `~/dev-toolkit/install.sh transcrever`.
-- Modelo some do cache: ele baixa de novo sozinho para `/mnt/dados/cache/whisper` (1,6 GB). Defina `WHISPER_CACHE` para outro lugar se precisar.
+- Modelo some do cache: ele baixa de novo sozinho para `/mnt/dados/cache/whisper`, ou `~/.cache/dev-toolkit/cache/whisper` em PC sem `/mnt/dados` (1,6 GB). Defina `WHISPER_CACHE` para outro lugar se precisar.
 - Windows (PC do trabalho): o wrapper é bash; use `python transcrever.py` direto de `ferramentas/transcrever/` com um venv que tenha `openai-whisper`.

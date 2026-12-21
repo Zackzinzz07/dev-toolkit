@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Adiciona uma conta ao orquestrador (Claude Code ou agente Antigravity), isolada das outras.
-#   nova-conta claude NOME [pessoal|empresa|outro]   cria o comando claude-NOME
-#   nova-conta agy    NOME [pessoal|empresa|outro]   cria o comando agy-NOME
+#   nova-conta claude NOME [livre|pessoal|empresa]   cria o comando claude-NOME
+#   nova-conta agy    NOME [livre|pessoal|empresa]   cria o comando agy-NOME
 #   nova-conta lista                                 mostra as contas registradas
+# Escopo: livre (padrão, qualquer assunto), pessoal ou empresa (separados).
 # Depois de criar, rode o comando uma vez e faça o login daquela conta.
 set -euo pipefail
 
@@ -31,7 +32,7 @@ json.dump(d, open(reg, "w"), ensure_ascii=False, indent=1)
 PY
 }
 
-tipo="${1:-}"; nome="${2:-}"; escopo="${3:-pessoal}"
+tipo="${1:-}"; nome="${2:-}"; escopo="${3:-livre}"
 if [ "$tipo" = "lista" ]; then
   "$PY" -I - "$REG" <<'PY'
 import json, sys
@@ -40,7 +41,7 @@ for c in json.load(open(sys.argv[1]))["contas"]:
 PY
   exit 0
 fi
-[[ "$tipo" =~ ^(claude|agy)$ && "$nome" =~ ^[a-z0-9-]+$ ]] || { sed -n '2,7p' "$0"; exit 1; }
+[[ "$tipo" =~ ^(claude|agy)$ && "$nome" =~ ^[a-z0-9-]+$ ]] || { sed -n '2,8p' "$0"; exit 1; }
 
 case "$tipo" in
   claude)
