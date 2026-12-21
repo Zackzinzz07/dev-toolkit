@@ -8,7 +8,7 @@ description: Use quando o usuário pedir dados públicos de uma loja ou empresa 
 Objetivo: juntar os dados públicos de **uma loja já escolhida como lead** para preencher uma landing page. Não é para varrer a cidade.
 
 ## 1. Antes de começar
-- **Conta certa.** Prospecção de cliente e landing de projeto pessoal só em conta de escopo `pessoal`. Em conta `empresa` (por exemplo `claude-work`) **não use esta skill**. Se não souber o escopo da conta atual, pergunte.
+- **Conta certa.** Siga o `escopo` da conta no registro do orquestrador: `livre` ou `pessoal` podem usar; em conta `empresa`, só se a loja for lead da própria empresa (nada de prospecção ou projeto pessoal). Se não souber o escopo, pergunte.
 - **Quantidade.** No máximo 15 buscas por rodada, uma loja por vez de preferência.
 - Dado de contato público (telefone, endereço, site da loja) serve para a landing. **Não envie mensagem** a ninguém com ele sem autorização clara do usuário.
 
