@@ -104,7 +104,8 @@ git pull
 - **Isolamento:** é possível ter várias contas do Claude Code e várias do Antigravity (`agy`), cada uma isolada da outra. As skills ficam nas pastas locais da máquina e não acompanham a conta.
 - **`claude-work` (`bin/claude-work`):** atalho criado por `./install.sh conta2` para abrir o Claude Code na conta empresarial, mantendo os dados isolados em `~/.claude-work`.
 - **`nova-conta` (`bin/nova-conta`):** `nova-conta claude|agy NOME [livre|pessoal|empresa]` cria o comando `claude-NOME` ou `agy-NOME`, isolado das outras contas, e registra a conta. `nova-conta lista` mostra todas.
-- **`contas-status` (`bin/contas-status`):** mostra se cada Claude está logado e a cota de cada agy (Gemini e Claude, semana e janela de 5 horas).
+- **`claude-pessoal` (`bin/claude-pessoal`):** abre a conta principal mesmo de dentro de outra conta; instalado por `./install.sh orquestrador`.
+- **`contas-status` (`bin/contas-status`):** mostra o e-mail de cada conta Claude, a cota livre (sessão e semana) e a cota de cada agy, e avisa quando dois comandos usam a mesma conta.
 - **Registro (`~/.config/orquestrador/contas.json`):** um arquivo por PC. Cada conta tem `nome`, `tipo` (`claude` ou `agy`), `comando`, `escopo`, `config` e `ativa` (`false` pausa a conta, por exemplo quando a cota da semana acabou).
 - **Escopo (escolha de cada um):**
   - `livre` (padrão): a conta serve para qualquer assunto.
