@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mostra o estado de todas as contas registradas: login (Claude) e cota (agy).
+# Mostra, de cada conta registrada: qual login usa, quanto da cota está livre e se duas são a mesma conta.
 set -uo pipefail
 
 # Python: no Windows "python3" costuma ser só um atalho da Microsoft Store
@@ -7,26 +7,54 @@ if python3 -c '' >/dev/null 2>&1; then PY=python3; else PY=python; fi
 REG="${XDG_CONFIG_HOME:-$HOME/.config}/orquestrador/contas.json"
 [ -f "$REG" ] || { echo "Sem contas registradas. Use: nova-conta claude|agy NOME"; exit 1; }
 "$PY" -I - "$REG" <<'PY'
-import json, subprocess, sys, os
-for c in json.load(open(sys.argv[1]))["contas"]:
+import json, os, re, shutil, subprocess, sys
+for f in (sys.stdout, sys.stderr):
+    f.reconfigure(encoding="utf-8", errors="replace")
+# Variáveis da sessão atual (app desktop, outra conta) não podem vazar para a consulta
+LIMPO = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC"))}
+vistas = {}  # e-mail -> nome da primeira conta que o usa
+
+def roda(args, env, tempo=60):
+    exe = shutil.which(args[0]) or args[0]
+    try:
+        return subprocess.run([exe] + args[1:], env=env, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=tempo, stdin=subprocess.DEVNULL).stdout
+    except Exception:
+        return ""
+
+def uso_claude(env):
+    saida = roda(["claude", "-p", "/usage"], env, 90)
+    partes = []
+    for rotulo, padrao in (("sessão", r"Current session: (\d+)% used"), ("semana", r"Current week \(all models\): (\d+)% used")):
+        m = re.search(padrao, saida)
+        if m:
+            partes.append(f"{rotulo} livre={100 - int(m.group(1))}%")
+    return " | ".join(partes) or "uso não informado (abra essa conta e digite /usage)"
+
+for c in json.load(open(sys.argv[1], encoding="utf-8"))["contas"]:
     nome, tipo, cmd = c["nome"], c["tipo"], c["comando"]
     pausa = "" if c.get("ativa", True) else " [PAUSADA]"
     if tipo == "claude":
-        env = dict(os.environ)
-        if c.get("config"): env["CLAUDE_CONFIG_DIR"] = c["config"]
+        env = dict(LIMPO)
+        # a pasta padrão fica SEM a variável: é assim que o comando `claude` roda de verdade
+        pasta = c.get("config")
+        if pasta and os.path.normcase(os.path.abspath(pasta)) != os.path.normcase(os.path.expanduser("~/.claude")):
+            env["CLAUDE_CONFIG_DIR"] = pasta
         try:
-            r = subprocess.run(["claude", "auth", "status"], env=env, capture_output=True, text=True, timeout=40)
-            logado = '"loggedIn": true' in r.stdout
-        except Exception:
-            logado = False
-        print(f'{nome:14} claude {c["escopo"]:9} {"logada" if logado else "SEM LOGIN"}{pausa}')
+            st = json.loads(roda(["claude", "auth", "status", "--json"], env))
+        except ValueError:
+            st = {}
+        if not st.get("loggedIn"):
+            print(f'{nome:14} claude {c["escopo"]:9} SEM LOGIN{pausa}')
+            continue
+        email = st.get("email") or "?"
+        print(f'{nome:14} claude {c["escopo"]:9} {email} ({st.get("subscriptionType") or "?"}) | {uso_claude(env)}{pausa}')
+        if email in vistas:
+            print(f'{"":14} AVISO: mesma conta de "{vistas[email]}": a cota é uma só, não são duas contas.')
+        vistas.setdefault(email, nome)
     else:
-        try:
-            r = subprocess.run([cmd, "-p", "/usage", "--model", "gemini-4-hydrogen-low", "--mode", "plan", "--print-timeout", "40s"],
-                               capture_output=True, text=True, timeout=70, stdin=subprocess.DEVNULL)
-            linhas = [l.split("\t") for l in r.stdout.splitlines() if l.count("\t") == 3]
-            partes = [f'{g.split()[0]} {n.split()[0]}={p}' for g, n, p, _ in linhas if "Limit Remaining" in n]
-        except Exception:
-            partes = []
+        saida = roda([cmd, "-p", "/usage", "--model", "gemini-4-hydrogen-low", "--mode", "plan", "--print-timeout", "40s"], LIMPO, 70)
+        linhas = [l.split("\t") for l in saida.splitlines() if l.count("\t") == 3]
+        partes = [f'{g.split()[0]} {n.split()[0]} livre={p}' for g, n, p, _ in linhas if "Limit Remaining" in n]
         print(f'{nome:14} agy    {c["escopo"]:9} {" | ".join(partes) or "SEM LOGIN OU SEM RESPOSTA"}{pausa}')
 PY
