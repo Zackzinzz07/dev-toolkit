@@ -36,6 +36,19 @@ Repositório público (`https://github.com/Zackzinzz07/dev-toolkit`) com ferrame
 
 ---
 
+### Codex (opcional, ainda não testado com conta)
+
+Quem usa o Codex CLI pode ligar as mesmas skills e deixar a `orquestrador` delegar a ele:
+
+```bash
+./install.sh codex     # liga as skills em ~/.agents/skills
+bin/testar-codex       # relatório do que funciona (2 pedidos curtos, só leitura)
+```
+
+O `agy` também lê `~/.agents/skills`: quem usa os dois pode ver as skills repetidas nele. Ainda não há `nova-conta` nem cota do Codex no `contas-status`. Se algo falhar, abra uma issue com o relatório.
+
+---
+
 ## 3. Instalação passo a passo no Linux e no Windows (Git Bash)
 
 `install.sh` e os scripts em `bin/` são escritos em bash.
