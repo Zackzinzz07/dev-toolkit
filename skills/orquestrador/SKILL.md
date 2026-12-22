@@ -23,7 +23,10 @@ Não existe conta fixa. O registro está em `~/.config/orquestrador/contas.json`
 
 Para mudar, edite o `escopo` no registro. Se o dono liberar uma conta da empresa para tudo, avise uma vez que os administradores podem ter acesso ao uso e ao conteúdo.
 
-- Ver as contas: `nova-conta lista`. Ver login e cota de todas: `contas-status`.
+- Ver as contas: `nova-conta lista`. Ver login e uso de todas: `contas-status` (mostra o e-mail de cada uma e a cota **livre**).
+- **Duas contas com o mesmo e-mail são uma só cota.** Se o `contas-status` avisar, não conte como duas e diga ao dono qual comando precisa de outro login.
+- O app desktop pode estar logado numa conta diferente do comando `claude` do terminal. O `/usage` que aparece no app não é o do terminal.
+- Se o `contas-status` não informar o uso de uma conta Claude, o dono abre a conta num terminal (`claude` ou `claude-NOME`) e digita `/usage`; os números de lá são **usados**, não livres.
 - Adicionar uma conta: `nova-conta claude NOME [livre|pessoal|empresa]` ou o mesmo com `agy`. Isso cria o comando `claude-NOME` ou `agy-NOME`, isolado das outras. O usuário roda o comando uma vez e faz o login. Você nunca faz login por ele.
 - Pausar uma conta: troque `"ativa": false` no registro (esgotou a cota, mudou de função).
 
@@ -31,6 +34,7 @@ Para mudar, edite o `escopo` no registro. Se o dono liberar uma conta da empresa
 |---|---|---|
 | Conta `claude` | `COMANDO -p "..." --output-format json` | tarefa que precisa de ferramentas, código e revisão forte |
 | Conta `agy` | `COMANDO -p "..." --model M --mode plan` | pesquisa, auditoria, rascunho, revisão, em volume |
+| Conta principal, chamada de outra conta | `claude-pessoal -p "..."` | quando você está no `claude-work` ou `claude-NOME` e quer usar a principal: `claude` herdaria a conta atual |
 | Subagente interno | ferramenta Agent | leitura, busca, rodar testes (`model: haiku`) |
 
 **Vários agentes ao mesmo tempo** podem vir de contas diferentes ou da mesma conta (vários comandos ou subagentes). Na mesma conta, todos gastam a mesma cota: para volume, divida entre contas.

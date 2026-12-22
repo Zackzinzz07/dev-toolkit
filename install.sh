@@ -69,9 +69,9 @@ conta2() {
 
 orquestrador() {
   mkdir -p "$HOME/.local/bin" "$HOME/.config/orquestrador"
-  for c in nova-conta contas-status; do atalho "$AQUI/bin/$c" "$c"; done
+  for c in nova-conta contas-status claude-pessoal; do atalho "$AQUI/bin/$c" "$c"; done
   [ -f "$HOME/.config/orquestrador/contas.json" ] || echo '{"contas": []}' > "$HOME/.config/orquestrador/contas.json"
-  echo "ok: nova-conta e contas-status instalados. Adicione contas: nova-conta claude|agy NOME [livre|pessoal|empresa]"
+  echo "ok: nova-conta, contas-status e claude-pessoal instalados. Adicione contas: nova-conta claude|agy NOME [livre|pessoal|empresa]"
 }
 
 transcrever() {
