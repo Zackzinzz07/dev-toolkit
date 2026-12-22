@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Instala estas skills no PC atual.
-#   ./install.sh                 Antigravity (agy) e Claude Code
+#   ./install.sh                 Antigravity (agy), Claude Code e, se instalado, Codex
 #   ./install.sh agy             só Antigravity
 #   ./install.sh claude          só Claude Code
+#   ./install.sh codex           só Codex (~/.agents/skills; o agy também lê essa pasta)
 #   ./install.sh atualizar       troca cópias antigas das skills por links (guarda as cópias em ~/.skills-backup)
 #   ./install.sh maps            só o google-maps-scraper (baixa o binário)
 #   ./install.sh conta2          cria o comando claude-work (segunda conta do Claude Code)
@@ -89,7 +90,9 @@ transcrever() {
 
 case "$alvo" in
   agy|todos)    instala "$HOME/.gemini/config/skills" ;;&
-  claude|todos) instala "$HOME/.claude/skills" ;;
+  claude|todos) instala "$HOME/.claude/skills" ;;&
+  codex)        instala "$HOME/.agents/skills" ;;
+  todos)        if command -v codex >/dev/null; then instala "$HOME/.agents/skills"; fi ;;
   atualizar)    instala "$HOME/.gemini/config/skills" sim; instala "$HOME/.claude/skills" sim ;;
   maps)         "$AQUI/ferramentas/maps/instalar-scraper.sh" ;;
   conta2)       conta2 ;;

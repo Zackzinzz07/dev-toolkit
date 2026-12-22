@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Confere se o Codex CLI funciona com este kit e imprime um relatório para mandar a quem mantém o repositório.
+# Uso: bin/testar-codex      (gasta um pouco da cota: faz 2 pedidos curtos, só leitura)
+# O relatório não inclui e-mail, token nem conteúdo dos seus projetos.
+set -uo pipefail
+
+falhas=0
+ok()    { echo "[OK]    $1"; }
+falha() { echo "[FALHA] $1"; falhas=$((falhas + 1)); }
+# tira e-mails e o caminho da pasta pessoal do que for impresso
+limpa() { sed -E "s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/<email>/g; s#$HOME#~#g" | tail -n "${1:-3}"; }
+limite() { if command -v timeout >/dev/null; then timeout 180 "$@"; else "$@"; fi; }
+
+echo "== Teste do Codex com o dev-toolkit ($(uname -s))"
+if ! command -v codex >/dev/null; then
+  falha "comando 'codex' não encontrado. Instale: npm install -g @openai/codex"
+  exit 1
+fi
+ok "codex instalado: $(codex --version 2>&1 | limpa 1)"
+
+if saida=$(codex login status 2>&1); then
+  ok "login: $(echo "$saida" | limpa 1)"
+else
+  falha "sem login (rode: codex login). $(echo "$saida" | limpa 2)"
+fi
+
+pasta=$(mktemp -d)
+trap 'rm -rf "$pasta"' EXIT
+
+pede() {  # rotulo, argumentos extras...
+  local rotulo="$1"; shift
+  local saida
+  if saida=$(limite codex exec --skip-git-repo-check --sandbox read-only -C "$pasta" "$@" \
+      "Responda somente com a palavra FUNCIONOU" </dev/null 2>&1) && echo "$saida" | grep -q "FUNCIONOU"; then
+    ok "$rotulo"
+  else
+    falha "$rotulo"
+    echo "$saida" | limpa 6 | sed 's/^/          /'
+  fi
+}
+pede "tarefa simples (codex exec, só leitura)"
+pede "nível de esforço (-c model_reasoning_effort)" -c model_reasoning_effort='"low"'
+
+n=0
+for s in "$HOME"/.agents/skills/*/SKILL.md; do [ -f "$s" ] && n=$((n + 1)); done
+if [ -f "$HOME/.agents/skills/orquestrador/SKILL.md" ]; then
+  ok "skills em ~/.agents/skills: $n (com a orquestrador)"
+else
+  falha "orquestrador não está em ~/.agents/skills (rode: ./install.sh codex)"
+fi
+
+echo "== Teste manual: abra o codex, digite /skills e veja se a orquestrador aparece."
+echo "== Falhas: $falhas. Copie tudo acima e mande para quem mantém o repositório."
+[ "$falhas" -eq 0 ]

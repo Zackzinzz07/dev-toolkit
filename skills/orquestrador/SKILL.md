@@ -35,6 +35,7 @@ Para mudar, edite o `escopo` no registro. Se o dono liberar uma conta da empresa
 | Conta `claude` | `COMANDO -p "..." --output-format json` | tarefa que precisa de ferramentas, código e revisão forte |
 | Conta `agy` | `COMANDO -p "..." --model M --mode plan` | pesquisa, auditoria, rascunho, revisão, em volume |
 | Conta principal, chamada de outra conta | `claude-pessoal -p "..."` | quando você está no `claude-work` ou `claude-NOME` e quer usar a principal: `claude` herdaria a conta atual |
+| Codex (se `command -v codex` achar) | `codex exec "..."` | segunda opinião ou mais um trabalhador, ver a seção do Codex |
 | Subagente interno | ferramenta Agent | leitura, busca, rodar testes (`model: haiku`) |
 
 **Vários agentes ao mesmo tempo** podem vir de contas diferentes ou da mesma conta (vários comandos ou subagentes). Na mesma conta, todos gastam a mesma cota: para volume, divida entre contas.
@@ -76,6 +77,18 @@ O `agy` não lembra a conversa: o prompt precisa ser autocontido (objetivo, arqu
 
 - `low`: busca, extração, classificação, edição simples. `medium`: engenharia do dia a dia. `high`: arquitetura, bug sutil, refatoração. `xhigh`: só se `high` falhar na verificação.
 - **Orchestrator** (`gemini-pro-orchestrator` = planejador Carbon, `gemini-pro-orchestrator-neon` = Neon): é uma opção de modelo do próprio agy, que junta um planejador e um executor. Não é esta skill. Não aceita `--effort`; ajuste em `/model`. Só em plano pago.
+
+**Codex (opcional; suporte ainda não testado com conta)**
+
+Só use se `command -v codex` achar o comando e `codex login status` passar. Ele ainda não entra no `contas-status`: a cota o dono vê com `/usage` dentro do `codex`.
+
+```bash
+codex exec --skip-git-repo-check --sandbox read-only -C PASTA -m MODELO -c model_reasoning_effort='"medium"' "pedido autocontido" </dev/null
+```
+
+- Para deixar editar, troque por `--sandbox workspace-write`. Nunca `danger-full-access` sem o dono pedir.
+- `gpt-6.2-sol`: código do dia a dia. `gpt-6.1-terra`: rápido. `gpt-6-luna`: volume. `gpt-6.3-astra`: o mais difícil. Confira em `/model`, os ids mudam.
+- Esforço: `low`, `medium`, `high`, `xhigh`, com a mesma regra dos outros: comece baixo e suba se a verificação falhar.
 
 ## 4. Escalonar e desescalonar
 Suba na ordem e pare no primeiro passo que resolver:
